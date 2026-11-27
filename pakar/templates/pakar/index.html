@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Pakar Kualitas Udara</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0fdf4;
+      color: #1f2937;
+      margin: 0;
+      padding: 35px 15px;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: auto;
+    }
+
+    .header {
+      background: #166534;
+      color: white;
+      padding: 28px;
+      border-radius: 14px;
+      margin-bottom: 22px;
+    }
+
+    .header h1 {
+      margin: 0 0 10px;
+      font-size: 27px;
+    }
+
+    .header p {
+      margin: 0;
+      color: #dcfce7;
+      line-height: 1.6;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    }
+
+    h3 {
+      color: #166534;
+      margin-top: 0;
+    }
+
+    .petunjuk {
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 75px minmax(100px, 150px) 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    label {
+      font-weight: bold;
+      color: #166534;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 2px #dcfce7;
+    }
+
+    .info {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .aksi-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    button {
+      background: #16a34a;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 7px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #15803d;
+    }
+
+    .btn-reset {
+      background: #e2e8f0;
+      color: #1f2937;
+    }
+
+    .btn-reset:hover {
+      background: #cbd5e1;
+    }
+
+    .hasil {
+      color: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .hasil h2 {
+      margin-top: 0;
+    }
+
+    .hasil p:last-child {
+      margin-bottom: 0;
+    }
+
+    .error {
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 12px;
+      border-radius: 7px;
+    }
+
+    .aturan {
+      padding-left: 22px;
+      line-height: 1.8;
+    }
+
+    .aturan li {
+      padding-left: 5px;
+      margin-bottom: 5px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    th {
+      background: #166534;
+      color: white;
+      padding: 12px;
+      text-align: left;
+    }
+
+    td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px;
+    }
+
+    tr:nth-child(even) {
+      background: #f0fdf4;
+    }
+
+    .catatan {
+      font-size: 12px;
+      color: #64748b;
+      text-align: center;
+      line-height: 1.6;
+      margin-top: 25px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 18px 10px;
+      }
+
+      .header {
+        padding: 22px;
+      }
+
+      .header h1 {
+        font-size: 22px;
+      }
+
+      .card {
+        padding: 18px;
+      }
+
+      .form-row {
+        grid-template-columns: 65px 1fr;
+        gap: 8px;
+      }
+
+      .info {
+        grid-column: 2;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 9px 7px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="header">
+      <h1>Sistem Pakar Kualitas Udara (ISPU)</h1>
+      <p>
+        Sistem untuk mengetahui tingkat kualitas udara
+        berdasarkan nilai indeks polutan dan memberikan
+        saran kesehatan sesuai hasil diagnosis.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Input Data Polutan</h3>
+
+      <p class="petunjuk">
+        Masukkan nilai indeks ISPU dari setiap polutan.
+        Kosongkan kolom jika data tidak diketahui.
+      </p>
+
+      <form id="form-polutan" method="post">
+        {% csrf_token %}
+
+        {% for nama, info, isi in kolom %}
+          <div class="form-row">
+            <label>{{ nama }}</label>
+            <input type="text" name="{{ nama }}" value="{{ isi }}">
+            <span class="info">{{ info }}</span>
+          </div>
+        {% endfor %}
+
+        <div class="aksi-form">
+          <button type="submit">Diagnosa Kualitas Udara</button>
+          <button type="button" class="btn-reset" onclick="resetForm()">Reset Form</button>
+        </div>
+      </form>
+    </div>
+
+    {% if error %}
+      <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if hasil %}
+      {% if hasil.kategori %}
+
+        <div class="hasil" style="background: {{ hasil.warna }};">
+          <h2>Hasil Diagnosis: {{ hasil.kategori }}</h2>
+          <p><strong>Polutan dominan:</strong> {{ hasil.dominan }}</p>
+          <p><strong>Saran kesehatan:</strong> {{ hasil.saran }}</p>
+        </div>
+
+        <div class="card">
+          <h3>Penjelasan Hasil Diagnosis</h3>
+          <p class="petunjuk">
+            Berikut adalah aturan yang digunakan sistem
+            dalam menentukan hasil diagnosis:
+          </p>
+
+          <ol class="aturan">
+            {% for jika, maka in hasil.jejak %}
+              <li>
+                JIKA {{ jika|join:" DAN " }}
+                MAKA {{ maka }}
+              </li>
+            {% endfor %}
+          </ol>
+        </div>
+
+      {% else %}
+
+        <div class="hasil" style="background: #64748b;">
+          <h2>Belum Bisa Disimpulkan</h2>
+          <p>{{ hasil.saran }}</p>
+        </div>
+
+      {% endif %}
+    {% endif %}
+
+    <div class="card">
+      <h3>Kategori Indeks Standar Pencemar Udara</h3>
+
+      <p class="petunjuk">
+        Tabel berikut menunjukkan pembagian kategori
+        berdasarkan rentang nilai ISPU.
+      </p>
+
+      <table>
+        <tr>
+          <th>Kategori</th>
+          <th>Rentang Nilai</th>
+        </tr>
+        <tr>
+          <td>BAIK</td>
+          <td>0 - 50</td>
+        </tr>
+        <tr>
+          <td>SEDANG</td>
+          <td>51 - 100</td>
+        </tr>
+        <tr>
+          <td>TIDAK SEHAT</td>
+          <td>101 - 200</td>
+        </tr>
+        <tr>
+          <td>SANGAT TIDAK SEHAT</td>
+          <td>201 - 300</td>
+        </tr>
+        <tr>
+          <td>BERBAHAYA</td>
+          <td>Lebih dari 300</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Tabel Uji Kasus</h3>
+
+      <p class="petunjuk">
+        Hasil pengujian beberapa skenario input terhadap aturan sistem pakar.
+      </p>
+
+      <table>
+        <tr>
+          <th>No</th>
+          <th>Input Uji</th>
+          <th>Hasil Diharapkan</th>
+          <th>Hasil Sistem</th>
+          <th>Status</th>
+        </tr>
+        {% for row in tabel_uji_kasus %}
+          <tr>
+            <td>{{ row.no }}</td>
+            <td>{{ row.input_teks }}</td>
+            <td>{{ row.diharapkan }}</td>
+            <td>{{ row.hasil_sistem }}</td>
+            <td>{{ row.status }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <p class="catatan">
+      Sistem ini merupakan pendukung informasi dan bukan pengganti informasi resmi kualitas udara.
+    </p>
+
+  </div>
+
+  <script>
+    function resetForm() {
+      const form = document.getElementById("form-polutan");
+      const inputs = form.querySelectorAll('input[type="text"]');
+      inputs.forEach((input) => {
+        input.value = "";
+      });
+    }
+  </script>
+</body>
+</html>
